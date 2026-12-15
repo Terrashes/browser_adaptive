@@ -4,6 +4,7 @@ import '../models/recipe.dart';
 import 'recipe_duration.dart';
 import 'recipe_photo.dart';
 
+/// Photo, name and cooking time of a dish in the list.
 class RecipeCard extends StatelessWidget {
   const RecipeCard({super.key, required this.recipe});
 
