@@ -2,17 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:otus_add_recipe/main.dart';
 import 'package:otus_add_recipe/src/data/recipe_manager.dart';
+import 'package:otus_add_recipe/src/screens/recipes_page.dart';
 import 'package:otus_add_recipe/src/widgets/recipe_card.dart';
 
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
 void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
   testWidgets('displays the local recipes in a scrollable list', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(428, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    final recipes = const RecipeManager().getRecipes();
-    await tester.pumpWidget(OtusFoodApp(recipes: recipes));
+    final manager = RecipeManager();
+    final recipes = await manager.getRecipes();
+    await tester.pumpWidget(const OtusFoodApp());
     await tester.pumpAndSettle();
 
     expect(find.byType(Scaffold), findsOneWidget);
@@ -32,7 +42,11 @@ void main() {
   testWidgets('shows an empty state when no recipes are provided', (
     tester,
   ) async {
-    await tester.pumpWidget(const OtusFoodApp(recipes: []));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: RecipeList(recipes: [])),
+      ),
+    );
 
     expect(find.text('Рецептов пока нет'), findsOneWidget);
     expect(find.byType(RecipeCard), findsNothing);

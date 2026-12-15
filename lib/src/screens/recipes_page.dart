@@ -1,34 +1,99 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/recipe_manager.dart';
 import '../models/recipe.dart';
 import '../widgets/recipe_card.dart';
 
-class RecipesPage extends StatelessWidget {
-  const RecipesPage({super.key, required this.recipes});
-
-  final List<Recipe> recipes;
+/// Loads the list when the catalog opens.
+class RecipesPage extends StatefulWidget {
+  const RecipesPage({super.key});
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: SystemUiOverlayStyle.dark,
-    child: Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: recipes.isEmpty
-                ? const Center(child: Text('Рецептов пока нет'))
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
-                    itemCount: recipes.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 24),
-                    itemBuilder: (context, index) =>
-                        RecipeCard(recipe: recipes[index]),
-                  ),
+  State<RecipesPage> createState() => _RecipesPageState();
+}
+
+class _RecipesPageState extends State<RecipesPage> {
+  final _manager = RecipeManager();
+  final _scrollController = ScrollController();
+  late Future<List<Recipe>> _recipes;
+
+  @override
+  void initState() {
+    super.initState();
+    _recipes = _manager.getRecipes();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _reload() {
+    setState(() {
+      _recipes = _manager.getRecipes();
+    });
+  }
+
+  Widget _buildList(
+    BuildContext context,
+    AsyncSnapshot<List<Recipe>> snapshot,
+  ) {
+    if (snapshot.hasError) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Не удалось загрузить рецепты'),
+          TextButton(onPressed: _reload, child: const Text('Повторить')),
+        ],
+      );
+    }
+    if (!snapshot.hasData) {
+      return const CircularProgressIndicator();
+    }
+    return RecipeList(recipes: snapshot.data!, controller: _scrollController);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: FutureBuilder<List<Recipe>>(
+                future: _recipes,
+                builder: _buildList,
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// One card for each recipe in the catalog.
+class RecipeList extends StatelessWidget {
+  const RecipeList({super.key, required this.recipes, this.controller});
+
+  final List<Recipe> recipes;
+  final ScrollController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    if (recipes.isEmpty) {
+      return const Text('Рецептов пока нет');
+    }
+    return ListView.separated(
+      controller: controller,
+      padding: const EdgeInsets.fromLTRB(16, 32, 16, 88),
+      itemCount: recipes.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 24),
+      itemBuilder: (context, index) => RecipeCard(recipe: recipes[index]),
+    );
+  }
 }
