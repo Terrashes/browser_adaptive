@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/recipe_manager.dart';
 import '../models/recipe.dart';
 import '../widgets/recipe_card.dart';
+import 'add_recipe_page.dart';
 
 /// Loads the list when the catalog opens.
 class RecipesPage extends StatefulWidget {
@@ -36,6 +37,21 @@ class _RecipesPageState extends State<RecipesPage> {
     });
   }
 
+  /// Only a saved recipe brings the list back to the first card.
+  Future<void> _addRecipe() async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => AddRecipePage(manager: _manager)),
+    );
+    if (!mounted || saved != true) {
+      return;
+    }
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+    _reload();
+  }
+
   Widget _buildList(
     BuildContext context,
     AsyncSnapshot<List<Recipe>> snapshot,
@@ -60,6 +76,14 @@ class _RecipesPageState extends State<RecipesPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
+        floatingActionButton: FloatingActionButton(
+          tooltip: 'Добавить рецепт',
+          shape: const CircleBorder(),
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+          onPressed: _addRecipe,
+          child: const Icon(Icons.add),
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
