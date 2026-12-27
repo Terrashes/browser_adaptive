@@ -276,6 +276,11 @@ class _AddRecipePageState extends State<AddRecipePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Measure the whole window before the keyboard takes up part of the page.
+    return OrientationBuilder(builder: _buildPage);
+  }
+
+  Widget _buildPage(BuildContext context, Orientation orientation) {
     final colors = Theme.of(context).colorScheme;
     return PopScope(
       canPop: !_saving,
@@ -292,12 +297,10 @@ class _AddRecipePageState extends State<AddRecipePage> {
         ),
         body: SafeArea(
           top: false,
-          child: Align(
+          child: FractionallySizedBox(
             alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480.0),
-              child: _buildForm(),
-            ),
+            widthFactor: orientation == Orientation.landscape ? 0.5 : 1.0,
+            child: _buildForm(),
           ),
         ),
       ),
