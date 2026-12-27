@@ -6,7 +6,7 @@
     "background_color": "#EDEDED",
     "theme_color": "#2DC76B",
     "description": "Каталог и добавление рецептов Otus Food",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
