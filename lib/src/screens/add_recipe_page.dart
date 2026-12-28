@@ -297,10 +297,12 @@ class _AddRecipePageState extends State<AddRecipePage> {
         ),
         body: SafeArea(
           top: false,
-          child: FractionallySizedBox(
+          child: Align(
             alignment: Alignment.topCenter,
-            widthFactor: orientation == Orientation.landscape ? 0.5 : 1.0,
-            child: _buildForm(),
+            child: FractionallySizedBox(
+              widthFactor: orientation == Orientation.landscape ? 0.5 : 1.0,
+              child: _buildForm(),
+            ),
           ),
         ),
       ),

@@ -53,6 +53,39 @@ void main() {
     expect(find.byType(RecipeCard), findsNothing);
   });
 
+  testWidgets('keeps the draft when the window changes orientation', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(428, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const OtusFoodApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Добавить рецепт'));
+    await tester.pumpAndSettle();
+
+    final form = find.byType(SingleChildScrollView);
+    expect(tester.getSize(form).width, 428);
+    await tester.enterText(_field('Название рецепта'), 'Омлет');
+    tester.view.physicalSize = const Size(1200, 800);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(form).width, 600);
+    expect(tester.getCenter(form).dx, 600);
+    expect(find.text('Омлет'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(640, 360);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(form).width, 320);
+    for (final label in ['Добавить ингредиент', 'Добавить шаг']) {
+      await _tapText(tester, label);
+      final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
+      expect(dialog.constraints?.maxWidth, 320);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Омлет'), findsOneWidget);
+  });
+
   testWidgets('validates the dialogs and adds a recipe to the catalog', (
     tester,
   ) async {
