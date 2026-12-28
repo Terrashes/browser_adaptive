@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/recipe_manager.dart';
 import '../models/ingredient.dart';
+import '../theme/app_theme.dart';
 
 /// Selects a product and the amount needed for the dish.
 class IngredientDialog extends StatefulWidget {
@@ -53,6 +54,7 @@ class _IngredientDialogState extends State<IngredientDialog> {
     final product = _product;
     final unit = product == null ? null : widget.manager.getUnit(product);
     return AlertDialog(
+      constraints: recipeDialogConstraints(context),
       scrollable: true,
       title: const Text('Ингредиент'),
       content: Form(

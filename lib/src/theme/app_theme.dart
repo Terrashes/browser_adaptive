@@ -3,6 +3,13 @@ import 'package:flutter/material.dart';
 const _green = Color(0xFF2DC76B);
 const _darkGreen = Color(0xFF206641);
 
+/// Keep the smaller dialogs inside the width of the recipe form.
+BoxConstraints recipeDialogConstraints(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  final width = size.width > size.height ? size.width / 2 : size.width;
+  return BoxConstraints(maxWidth: width.clamp(0.0, 394.0));
+}
+
 /// The catalog and the two dialogs share the same colors and buttons.
 final appTheme = ThemeData(
   colorScheme: const ColorScheme.light(
@@ -14,7 +21,6 @@ final appTheme = ThemeData(
   ),
   scaffoldBackgroundColor: const Color(0xFFEDEDED),
   dialogTheme: const DialogThemeData(
-    constraints: BoxConstraints(maxWidth: 394.0),
     insetPadding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(4.0)),

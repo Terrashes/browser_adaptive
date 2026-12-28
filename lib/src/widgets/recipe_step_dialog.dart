@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/recipe_step.dart';
+import '../theme/app_theme.dart';
 
 /// Edits the instruction and the time of one cooking step.
 class RecipeStepDialog extends StatefulWidget {
@@ -107,6 +108,7 @@ class _RecipeStepDialogState extends State<RecipeStepDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      constraints: recipeDialogConstraints(context),
       scrollable: true,
       title: const Text('Шаг рецепта'),
       content: Form(
